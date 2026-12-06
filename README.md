@@ -2,6 +2,10 @@
 
 A small Python and SQLite inventory tool for a small-business demonstration. It records products, receipts, issues, quantity balances, low-stock alerts, and CSV exports.
 
+[Browser demo](https://jacobo-digital-lab-jesusz7x.vercel.app/demo/stockpilot/) · [Portfolio](https://jacobo-digital-lab-jesusz7x.vercel.app/)
+
+The browser demo uses sample data. Run the CLI locally to work with a SQLite ledger and export CSV reports.
+
 ## Requirements
 
 Python 3.10+; no third-party dependencies. Follow the CLI examples in `README_PROJECT.md` or run `python3 inventory.py --help`.
