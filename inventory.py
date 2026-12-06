@@ -116,15 +116,17 @@ def export_movements(db, destination: Path) -> None:
 
 def write_csv(destination: Path, fields, rows) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(prefix=f".{destination.name}.", suffix=".tmp", dir=destination.parent, delete=False, mode="w", encoding="utf-8", newline="") as stream:
-        temporary = Path(stream.name)
-        writer = csv.DictWriter(stream, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(rows)
+    temporary = None
     try:
+        with NamedTemporaryFile(prefix=f".{destination.name}.", suffix=".tmp", dir=destination.parent, delete=False, mode="w", encoding="utf-8", newline="") as stream:
+            temporary = Path(stream.name)
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
         os.replace(temporary, destination)
     finally:
-        temporary.unlink(missing_ok=True)
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def main(argv=None):
