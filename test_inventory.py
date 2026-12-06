@@ -53,4 +53,17 @@ class InventoryTests(unittest.TestCase):
         self.assertIn("differ from the SQLite database",err.getvalue())
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM products").fetchone()[0],1)
 
+    def test_failed_csv_write_preserves_destination_and_cleans_temp_file(self):
+        target = Path(self.temp.name) / "products.csv"
+        target.write_text("previous export\n", encoding="utf-8")
+
+        def failing_rows():
+            yield {"sku": "SKU-1"}
+            raise OSError("rows unavailable")
+
+        with self.assertRaisesRegex(OSError, "rows unavailable"):
+            inventory.write_csv(target, ("sku",), failing_rows())
+        self.assertEqual(target.read_text(encoding="utf-8"), "previous export\n")
+        self.assertEqual(list(target.parent.glob(".products.csv.*.tmp")), [])
+
 if __name__=="__main__":unittest.main()
